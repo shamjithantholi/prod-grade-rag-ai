@@ -1,2 +1,5 @@
 1. Create a free account in pinecone.io - Stored embeddings and retrives semantically similar chunks
 2. Create a free account in render.com - for creating postgresql to persist data
+conda create -n atlas python=3.12
+conda activate atlas
+pip install -r requirements.txt
