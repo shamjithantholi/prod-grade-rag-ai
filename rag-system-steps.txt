@@ -7,4 +7,5 @@ AWS: S3, Bedrock, EC2, ECR  ---> Access to my Application (Atlas) through IAM
 Open Amazon bedrock, select embed model and chat model and choose embed dimension
 Create an S3 bucket and enable local browser access
 Generate pinecone API key
-
+Create a database in render
+Copy the database url to ENV, add "ssl_mode=require" to the url
