@@ -1,9 +1,10 @@
-1. Create a free account in pinecone.io - Stored embeddings and retrives semantically similar chunks
-2. Create a free account in render.com - for creating postgresql to persist data
+Create a free account in pinecone.io (vector database) - Stored embeddings and retrives semantically similar chunks
+Create a free account in render.com - for creating postgresql to persist data (you can use Amazon RDS as well)
 conda create -n atlas python=3.12
 conda activate atlas
 pip install -r requirements.txt
 AWS: S3, Bedrock, EC2, ECR  ---> Access to my Application (Atlas) through IAM
 Open Amazon bedrock, select embed model and chat model and choose embed dimension
 Create an S3 bucket and enable local browser access
+Generate pinecone API key
 
