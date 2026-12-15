@@ -4,3 +4,6 @@ conda create -n atlas python=3.12
 conda activate atlas
 pip install -r requirements.txt
 AWS: S3, Bedrock, EC2, ECR  ---> Access to my Application (Atlas) through IAM
+Open Amazon bedrock, select embed model and chat model and choose embed dimension
+Create an S3 bucket and enable local browser access
+
