@@ -3,3 +3,4 @@
 conda create -n atlas python=3.12
 conda activate atlas
 pip install -r requirements.txt
+AWS: S3, Bedrock, EC2, ECR  ---> Access to my Application (Atlas) through IAM
