@@ -26,7 +26,8 @@ AI Engineering
 6. Don't generate the index from pinecone UI, by default pinecone expect Drawer type as chunk_text (means raw english text is expected), but in our case gemini converts the texts to numbers to store in vector database
 7. Learn Langgraph before proceeding further
 8. Test the gemini embedding model using the code in test/gemini_test.py, embedding model should be creating chunks of data based on the provided dimensions
-
+9. Create code for following actions
+    --> 
 
 Full stack appp development 
 ------------------------------
