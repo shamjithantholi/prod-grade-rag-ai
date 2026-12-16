@@ -1,5 +1,6 @@
 Create a free account in pinecone.io (vector database) - Stored embeddings and retrives semantically similar chunks
 Create a free account in render.com - for creating postgresql to persist data (you can use Amazon RDS as well)
+Create an account on https://www.glassflow.ai/ and select Rius (for observability)
 conda create -n atlas python=3.12
 conda activate atlas
 pip install -r requirements.txt
@@ -9,3 +10,5 @@ Create an S3 bucket and enable local browser access
 Generate pinecone API key
 Create a database in render
 Copy the database url to ENV, add "ssl_mode=require" to the url
+Setup pgadmin and setup database client
+generate rius api key
