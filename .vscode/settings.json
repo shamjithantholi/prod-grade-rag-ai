@@ -16,5 +16,7 @@
             "database": "atlas_ai_0e0x",
             "username": "atlas_user"
         }
-    ]
+    ],
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
 }
