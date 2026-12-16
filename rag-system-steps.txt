@@ -11,7 +11,7 @@ Open Amazon bedrock, select embed model and chat model and choose embed dimensio
 Create an S3 bucket and enable local browser access
 Generate pinecone API key
 Create a database in render
-Copy the database url to ENV, add "ssl_mode=require" to the url
+Copy the database url to ENV, add "sslmode=require" to the url
 Setup pgadmin and setup database client
 generate rius api key
 Add all Rius configs to env
@@ -20,4 +20,5 @@ AI Engineering
 -------------------
 Couldn't test Amazon bedrock embedding model due to usage limit issue, tested on gemini "gemini-3.5-flash-lite" (use the code in gemini_test.py to test the connectivity with the gemini embedding model)
 Create the cached settings loading code (using lru cache, code is in config.py)
-Create the required databases for 'documents', 'feedback', 'audit_events', 'approvals', 'chat_messages' (code is in db.py, schema.sql, init_db.py)
+Create the required databases for 'documents', 'feedback', 'audit_events', 'approvals', 'chat_messages' (code is in db.py, schema.sql, init_db.py), run init_db.py to create databases
+Verify the databases from db client
