@@ -1,3 +1,5 @@
+Infra setup
+-----------------
 Create a free account in pinecone.io (vector database) - Stored embeddings and retrives semantically similar chunks
 Create a free account in render.com - for creating postgresql to persist data (you can use Amazon RDS as well)
 Create an account on https://www.glassflow.ai/ and select Rius (for observability)
@@ -13,3 +15,7 @@ Copy the database url to ENV, add "ssl_mode=require" to the url
 Setup pgadmin and setup database client
 generate rius api key
 Add all Rius configs to env
+
+AI Engineering
+-------------------
+Couldn't test Amazon bedrock embedding model due to usage limit issue, tested on gemini "gemini-3.5-flash-lite" 
