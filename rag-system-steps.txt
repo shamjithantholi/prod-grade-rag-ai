@@ -18,4 +18,6 @@ Add all Rius configs to env
 
 AI Engineering
 -------------------
-Couldn't test Amazon bedrock embedding model due to usage limit issue, tested on gemini "gemini-3.5-flash-lite" 
+Couldn't test Amazon bedrock embedding model due to usage limit issue, tested on gemini "gemini-3.5-flash-lite" (use the code in gemini_test.py to test the connectivity with the gemini embedding model)
+Create the cached settings loading code (using lru cache, code is in config.py)
+Create the required databases for 'documents', 'feedback', 'audit_events', 'approvals', 'chat_messages' (code is in db.py, schema.sql, init_db.py)
