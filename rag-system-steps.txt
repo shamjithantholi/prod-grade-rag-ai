@@ -19,12 +19,14 @@ Infra setup
 AI Engineering
 -------------------
 1. Couldn't test Amazon bedrock embedding model due to usage limit issue, tested on gemini "gemini-3.5-flash-lite" (use the code in gemini_test.py to test the connectivity with the gemini embedding model)
-2. Create the cached settings loading code (using lru cache, code is in config.py)
+2. Create the cached settings loading code (using lru cache, code is in app/config.py)
 3. Create the required databases for 'documents', 'feedback', 'audit_events', 'approvals', 'chat_messages' (code is in db.py, schema.sql, init_db.py), run init_db.py to create databases
 4. Verify the databases from db client
 5. Generate the pinecone index using the command "python -c "from pinecone import Pinecone, SchemaBuilder; from app.config import settings; s=settings(); pc=Pinecone(api_key=s.pinecone_api_key); schema=(SchemaBuilder().add_string_field('title', full_text_search={}).add_string_field('text', full_text_search={}).add_dense_vector_field('embedding', dimension=s.embed_dim, metric='cosine').build()); pc.indexes.create(name=s.pinecone_index_name, schema=schema, deployment={'deployment_type': 'managed', 'cloud': s.pinecone_cloud.lower(), 'region': s.pinecone_region})"".
 6. Don't generate the index from pinecone UI, by default pinecone expect Drawer type as chunk_text (means raw english text is expected), but in our case gemini converts the texts to numbers to store in vector database
 7. Learn Langgraph before proceeding further
+8. Test the gemini embedding model using the code in test/gemini_test.py, embedding model should be creating chunks of data based on the provided dimensions
+
 
 Full stack appp development 
 ------------------------------
