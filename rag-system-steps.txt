@@ -12,3 +12,4 @@ Create a database in render
 Copy the database url to ENV, add "ssl_mode=require" to the url
 Setup pgadmin and setup database client
 generate rius api key
+Add all Rius configs to env
