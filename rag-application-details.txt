@@ -1,0 +1,53 @@
+Infra setup
+-----------------
+1. Create a free account in pinecone.io (vector database) - Stored embeddings and retrives semantically similar chunks
+2. Create a free account in render.com - for creating postgresql to persist data (you can use Amazon RDS as well)
+3. Create an account on https://www.glassflow.ai/ and select Rius (for observability)
+4. conda create -n atlas python=3.12
+5. conda activate atlas
+6. pip install -r requirements.txt
+7. AWS: S3, Bedrock, EC2, ECR  ---> Access to my Application (Atlas) through IAM
+8. Open Amazon bedrock, select embed model and chat model and choose embed dimension
+9. Create an S3 bucket and enable local browser access
+10. Generate pinecone API key
+11. Create a database in render
+12. Copy the database url to ENV, add "sslmode=require" to the url
+13. Setup pgadmin and setup database client
+14. generate rius api key
+15. Add all Rius configs to env
+
+AI Engineering
+-------------------
+1. Couldn't test Amazon bedrock embedding model due to usage limit issue, tested on gemini "gemini-3.5-flash-lite" (use the code in gemini_test.py to test the connectivity with the gemini embedding model)
+2. Create the cached settings loading code (using lru cache, code is in app/config.py)
+3. Create the required databases for 'documents', 'feedback', 'audit_events', 'approvals', 'chat_messages' (code is in db.py, schema.sql, init_db.py), run init_db.py to create databases
+4. Verify the databases from db client
+5. Generate the pinecone index using the command "python -c "from pinecone import Pinecone, SchemaBuilder; from app.config import settings; s=settings(); pc=Pinecone(api_key=s.pinecone_api_key); schema=(SchemaBuilder().add_string_field('title', full_text_search={}).add_string_field('text', full_text_search={}).add_dense_vector_field('embedding', dimension=s.embed_dim, metric='cosine').build()); pc.indexes.create(name=s.pinecone_index_name, schema=schema, deployment={'deployment_type': 'managed', 'cloud': s.pinecone_cloud.lower(), 'region': s.pinecone_region})"".
+6. Don't generate the index from pinecone UI, by default pinecone expect Drawer type as chunk_text (means raw english text is expected), but in our case gemini converts the texts to numbers to store in vector database
+7. Learn Langgraph before proceeding further
+8. Test the gemini embedding model using the code in test/gemini_test.py, embedding model should be creating chunks of data based on the provided dimensions
+9. Create code for following actions (logic in files are used for multiple scenarios)
+    Upload files to S3--> main.py
+    chunking the data + vectorization --> injest.py/vector.py
+    Database connectivity for metadata and memory --> db.py/memory.py
+    Observability --> observability.py 
+10. The full slow looks like this
+    --> The user selects a file. The upload form is in index.html. Its handler in app.js checks the 10 MB limit and sends the filename to POST /api/documents/uploads.
+    --> FastAPI prepares the upload. In main.py, the endpoint validates the extension (.pdf, .docx, .txt, .md), generates a document ID and S3 key, writes a pending row to PostgreSQL, and creates a five-minute presigned S3 PUT URL. The key has the form tenants/{tenant}/incoming/{document_id}/v1{extension}. The tenant/principal comes from demo_context.py; this project’s current implementation uses a demo principal, not a login flow.
+    --> The browser uploads directly to S3. The browser PUTs the file to the returned URL with the provided content-type header. FastAPI does not proxy the file bytes. The S3 client is created in aws.py.
+    --> The browser asks the API to process it. After a successful S3 upload, app.js calls POST /api/documents/complete with the document ID. This is an explicit completion request; the code does not use an S3 event trigger.
+    --> The API runs ingestion. In main.py, the completion endpoint checks that the document exists for the tenant, then calls process_s3_key. Despite living under worker/, ingest.py runs synchronously as part of this API request—not as a separately queued background job.
+    --> The worker reads and processes the object. ingest.py marks the record processing, fetches the S3 object, enforces the size limit, extracts text (PDF, DOCX, TXT, or Markdown), and splits it into overlapping chunks. Empty/unextractable content or processing errors mark the document failed.
+    --> Chunks are embedded and indexed. The worker calls embed from aws.py, which uses Gemini or Bedrock according to configuration. It sends chunk vectors and document/access metadata to vector.py, which upserts them to Pinecone in the tenant’s namespace.
+    --> The result is persisted and displayed. On success, the worker marks the document ready and records an audit event through db.py. The frontend then calls GET /api/documents and displays the document’s status. The relevant tables are defined in schema.sql.
+
+
+Full stack appp development 
+------------------------------
+The front end is a small, single-page workspace for chatting with approved documents, uploading documents, reviewing approval requests, and viewing operational metrics. It uses plain HTML, CSS, and JavaScript—there’s no React/Vue build step. FastAPI serves the page, static assets, and API routes.
+
+1. Open the app: GET / serves the page. The chat UI is shown first. The browser creates a conversation ID or reuses one from sessionStorage.
+2. Chat: The user submits a question. The browser posts it and the conversation ID to /api/chat, then displays the answer and any source passages returned. If the response requires approval, it shows a link to the Approvals tab. Feedback controls are shown with sourced answers.
+3. Upload documents: In Documents, the user selects an allowed file. The browser checks the 10 MB limit, requests an upload URL, sends the file directly to S3, then asks the API to complete ingestion. It refreshes the list to show the document’s status.
+4. Review approvals: Opening Approvals loads requests from /api/approvals. Admins can approve or reject a pending request after confirmation. The UI explicitly says this records a decision only; it does not execute the requested action.
+5. View metrics: The Metrics tab fetches document/feedback metrics and guardrail metrics from the API.
